@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopDesk POS</title>
+<style>
+:root{--ink:#172033;--muted:#748094;--line:#e7ebf2;--bg:#f4f6fa;--blue:#315cf5;--blue2:#edf1ff;--green:#0c9b70;--red:#d94b4b;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
+.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:800;letter-spacing:-.4px}.brandmark{height:36px;width:36px;border-radius:11px;background:var(--blue);color:white;display:grid;place-items:center;font-size:19px}
+.topright{color:var(--muted);font-size:13px}
+.shell{display:flex;min-height:calc(100vh - 70px)}
+.sidebar{width:220px;background:#fff;border-right:1px solid var(--line);padding:22px 14px;flex-shrink:0}
+.navlabel{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#a0a8b6;padding:5px 12px 12px}
+.tab{width:100%;border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:10px;color:#657087;font-size:14px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:12px}
+.tab .ico{width:21px;text-align:center;font-size:17px}.tab.active{background:var(--blue2);color:var(--blue)}.tab:hover{background:#f4f6fb}
+.main{flex:1;min-width:0;padding:27px;max-width:1600px;margin:0 auto;width:100%}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:23px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:-.7px}.sub{font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;box-shadow:0 3px 12px #18233b05}
+.statlabel{font-size:12px;color:var(--muted);font-weight:650}.statvalue{font-size:24px;font-weight:800;margin-top:10px;letter-spacing:-.6px}.statnote{font-size:11px;color:var(--muted);margin-top:5px}
+.columns{grid-template-columns:minmax(300px,.9fr) minmax(380px,1.1fr)}
+.cardtitle{font-size:16px;font-weight:800;margin:0 0 17px}
+label{display:block;font-size:12px;font-weight:750;color:#4e596d;margin-bottom:7px}
+input,select{width:100%;height:42px;border:1px solid #dce2eb;border-radius:9px;padding:0 12px;background:white;color:var(--ink);font-size:14px;outline:none}
+input:focus,select:focus{border-color:#91a7ff;box-shadow:0 0 0 3px #315cf51b}
+.field{margin-bottom:14px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:750;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--blue);color:white}.btn.light{background:#f0f3f9;color:#39465c}.btn.green{background:var(--green);color:white}.btn.red{background:#fff0f0;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.btn:hover{filter:brightness(.97)}
+.full{width:100%}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}th{background:#f8f9fc;color:#788398;font-size:10px;text-transform:uppercase;letter-spacing:.7px;text-align:left;padding:13px 12px}td{padding:13px 12px;border-top:1px solid #edf0f5}td.num,th.num{text-align:right}
+.pill{display:inline-block;border-radius:30px;padding:5px 9px;background:#eaf8f2;color:#13835f;font-size:11px;font-weight:800}.pill.low{background:#fff3e8;color:#b96a19}
+.muted{color:var(--muted)}.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.searchrow{display:flex;gap:9px}.searchrow input{flex:1}.scanbtn{white-space:nowrap}
+.billlayout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);gap:17px;align-items:start}
+.billitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
+.billitem:last-child{border:0}.itemname{font-size:13px;font-weight:750}.itemmeta{font-size:11px;color:var(--muted);margin-top:4px}
+.qtybox{display:flex;align-items:center;gap:7px}.qtybox button{height:27px;width:27px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer;font-weight:800}.qtybox span{min-width:17px;text-align:center;font-size:13px}
+.billline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;color:#657087;font-size:13px}.billline strong{color:var(--ink)}.billtotal{border-top:1px solid var(--line);padding-top:14px;margin-top:8px;font-size:19px;font-weight:850;color:var(--ink)}
+.changebox{background:#eaf8f2;border-radius:11px;padding:14px;margin:13px 0}.changebox span{font-size:12px;color:#338366}.changebox strong{display:block;color:#087b56;font-size:25px;margin-top:4px}
+.camera{display:none;background:#111827;border-radius:12px;padding:12px;color:white;margin-top:12px}.camera video{width:100%;max-height:250px;border-radius:8px;background:#000}.camera p{font-size:12px;color:#d9e4ff}
+.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.inline-edit{max-width:130px;height:34px}
+.expensebar{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.expensebar .field{flex:1;min-width:130px;margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.billlayout{grid-template-columns:1fr}}
+@media(max-width:700px){.topbar{padding:0 15px}.sidebar{width:66px;padding:15px 7px}.navlabel{display:none}.tab{justify-content:center;padding:13px 5px}.tab .txt{display:none}.main{padding:17px 12px}.stats{gap:9px}.statvalue{font-size:19px}.card{padding:15px}.heading h1{font-size:22px}}
+@media print{.topbar,.sidebar,.no-print{display:none!important}.shell{display:block}.main{padding:0}.page{display:none!important}#billing.page{display:block!important}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><div class="brandmark">▦</div> ShopDesk <span style="font-size:11px;color:#8a94a6;font-weight:600">ELECTRIC POS</span></div><div class="topright" id="clock"></div></header>
+<div class="shell">
+<aside class="sidebar">
+ <div class="navlabel">WORKSPACE</div>
+ <button class="tab active" data-tab="billing"><span class="ico">▤</span><span class="txt">Billing</span></button>
+ <button class="tab" data-tab="stock"><span class="ico">▦</span><span class="txt">Stock</span></button>
+ <button class="tab" data-tab="profit"><span class="ico">↗</span><span class="txt">Profit</span></button>
+ <button class="tab" data-tab="products"><span class="ico">＋</span><span class="txt">Add Products</span></button>
+ <div class="navlabel" style="margin-top:24px">SHOP</div>
+ <div style="padding:10px 12px;font-size:11px;color:#9aa3b2;line-height:1.6">Electric shop<br>Local device storage</div>
+</aside>
+<main class="main">
+<section class="page active" id="billing">
+ <div class="heading"><div><h1>Billing</h1><div class="sub">Create a bill, take payment and calculate change automatically.</div></div><button class="btn light no-print" onclick="clearBill()">＋ New bill</button></div>
+ <div class="card" style="margin-bottom:17px">
+  <div class="heading" style="margin-bottom:14px;align-items:center">
+   <div><div class="cardtitle" style="margin:0 0 4px">Your added products</div><div class="sub">Select an item to add it to the bill, or scan its barcode.</div></div>
+   <button class="btn light no-print" onclick="startScan('bill')">▣ Scan barcode</button>
+  </div>
+  <div class="searchrow no-print" style="margin-bottom:14px"><input id="catalogSearch" placeholder="Find an added product…" oninput="renderBillingCatalog()"><button class="btn light" onclick="$('catalogSearch').value='';renderBillingCatalog()">Clear</button></div>
+  <div id="billingCatalog" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px">
+   <div class="empty">Products you add will appear here.</div>
+  </div>
+ </div>
+ <div class="billlayout">
+  <div class="card">
+   <div class="cardtitle">Billing section · Scan or search items</div>
+   <div class="searchrow no-print"><input id="billSearch" placeholder="Scan barcode or type product name…" autocomplete="off"><button class="btn primary" onclick="addFromSearch()">Add item</button><button class="btn light scanbtn" onclick="startScan('bill')">▣ Scan</button></div>
+   <div class="camera" id="billCamera"><video id="billVideo" playsinline></video><p id="billCameraMsg">Allow camera access when asked. Hold a barcode in front of the camera.</p><button class="btn light" onclick="stopScan('bill')">Stop camera</button></div>
+   <div class="notice no-print">You can type a product name or barcode. For camera scanning, allow camera permission when your browser asks.</div>
+   <hr>
+   <div id="cartList"><div class="empty">Your bill is empty. Search for a product above.</div></div>
+  </div>
+  <div class="card">
+   <div class="cardtitle">Payment summary</div>
+   <div class="billline"><span>Subtotal</span><strong id="subtotal">Rs. 0.00</strong></div>
+   <div class="field" style="margin-top:10px"><label for="discount">Discount (Rs.)</label><input id="discount" type="number" min="0" step=".01" value="0"></div>
+   <div class="billline"><span>Total after discount</span><strong id="total">Rs. 0.00</strong></div>
+   <div class="field" style="margin-top:12px"><label for="amountGiven">Amount given by customer (Rs.)</label><input id="amountGiven" type="number" min="0" step=".01" placeholder="Enter cash received"></div>
+   <div class="changebox"><span>CHANGE TO RETURN</span><strong id="change">Rs. 0.00</strong></div>
+   <button class="btn green full no-print" onclick="completeSale()">Complete sale & print receipt</button>
+   <p class="notice">Completing a sale deducts sold quantities from stock and records the sale in Profit.</p>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="stock">
+ <div class="heading"><div><h1>Stock</h1><div class="sub">View available products and update stock quantities.</div></div><button class="btn primary" onclick="showTab('products')">＋ Add product</button></div>
+ <div class="grid stats">
+  <div class="card"><div class="statlabel">Products</div><div class="statvalue" id="stockProducts">0</div><div class="statnote">Different items saved</div></div>
+  <div class="card"><div class="statlabel">Total units in stock</div><div class="statvalue" id="stockUnits">0</div><div class="statnote">Current quantity</div></div>
+  <div class="card"><div class="statlabel">Stock cost value</div><div class="statvalue" id="stockValue">Rs. 0</div><div class="statnote">Cost price × quantity</div></div>
+  <div class="card"><div class="statlabel">Low stock items</div><div class="statvalue" id="lowCount">0</div><div class="statnote">Quantity 5 or less</div></div>
+ </div>
+ <div class="card"><div class="heading" style="margin-bottom:14px"><div class="cardtitle" style="margin:0">Inventory list</div><input id="stockSearch" style="max-width:260px" placeholder="Search stock…" oninput="renderStock()"></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Barcode</th><th>Cost</th><th>Selling</th><th>Qty</th><th>Status</th><th></th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="profit">
+ <div class="heading"><div><h1>Profit & expenses</h1><div class="sub">Track sales profit and subtract bank charges or other expenses.</div></div></div>
+ <div class="grid stats">
+  <div class="card"><div class="statlabel">Sales income</div><div class="statvalue" id="salesIncome">Rs. 0.00</div><div class="statnote">Completed bills after discounts</div></div>
+  <div class="card"><div class="statlabel">Cost of goods sold</div><div class="statvalue" id="goodsCost">Rs. 0.00</div><div class="statnote">Based on product cost prices</div></div>
+  <div class="card"><div class="statlabel">Other expenses</div><div class="statvalue" id="expenseTotal">Rs. 0.00</div><div class="statnote">Bank charges and shop expenses</div></div>
+  <div class="card"><div class="statlabel">Net profit</div><div class="statvalue" id="netProfit">Rs. 0.00</div><div class="statnote">Income − cost − expenses</div></div>
+ </div>
+ <div class="grid columns">
+  <div class="card">
+   <div class="cardtitle">Add a deduction / expense</div>
+   <div class="field"><label for="expenseName">Expense name</label><input id="expenseName" placeholder="e.g. Bank charges, bank transfer fee"></div>
+   <div class="formrow"><div class="field"><label for="expenseAmount">Amount (Rs.)</label><input id="expenseAmount" type="number" min="0" step=".01" placeholder="0.00"></div><div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date"></div></div>
+   <button class="btn primary full" onclick="addExpense()">＋ Add expense / subtract from profit</button>
+   <p class="notice">Add bank fees, withdrawals used for shop costs, rent, transport or other expenses here. Each entry reduces net profit. You can edit or delete expenses later.</p>
+  </div>
+  <div class="card">
+   <div class="cardtitle">Profit calculation</div>
+   <div class="billline"><span>Total sales</span><strong id="calcSales">Rs. 0.00</strong></div>
+   <div class="billline"><span>Less: product costs</span><strong id="calcCost">Rs. 0.00</strong></div>
+   <div class="billline"><span>Gross profit</span><strong id="grossProfit">Rs. 0.00</strong></div>
+   <div class="billline"><span>Less: expenses / bank deductions</span><strong id="calcExpenses">Rs. 0.00</strong></div>
+   <div class="billline billtotal"><span>Net profit</span><strong id="calcNet">Rs. 0.00</strong></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:17px"><div class="cardtitle">Editable expenses</div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Expense</th><th>Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+ <div class="card" style="margin-top:17px"><div class="cardtitle">Completed sales</div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Bill</th><th>Items</th><th>Sales total</th><th>Cost</th><th>Profit</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="products">
+ <div class="heading"><div><h1>Add products</h1><div class="sub">Save each item with its barcode, cost, selling price and opening stock.</div></div></div>
+ <div class="grid columns">
+  <div class="card">
+   <div class="cardtitle">Product details</div>
+   <div class="field"><label for="pName">Product name</label><input id="pName" placeholder="e.g. LED bulb 12W"></div>
+   <div class="field"><label for="pBarcode">Barcode number</label><div class="searchrow"><input id="pBarcode" placeholder="Type or scan barcode"><button class="btn light" onclick="startScan('product')">▣ Scan</button></div></div>
+   <div class="camera" id="productCamera"><video id="productVideo" playsinline></video><p id="productCameraMsg">Allow camera access when asked.</p><button class="btn light" onclick="stopScan('product')">Stop camera</button></div>
+   <div class="formrow"><div class="field"><label for="pCost">Cost price (Rs.)</label><input id="pCost" type="number" min="0" step=".01" placeholder="What you pay"></div><div class="field"><label for="pSell">Selling price (Rs.)</label><input id="pSell" type="number" min="0" step=".01" placeholder="Customer price"></div></div>
+   <div class="field"><label for="pQty">Opening stock quantity</label><input id="pQty" type="number" min="0" step="1" value="1"></div>
+   <button class="btn primary full" onclick="saveProduct()">Save product to stock</button>
+   <p class="notice" id="productMessage">Barcode can be entered manually or captured with your device camera.</p>
+  </div>
+  <div class="card"><div class="cardtitle">Recently added products</div><div id="recentProducts" class="empty">No products saved yet.</div></div>
+ </div>
+</section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id), money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('shopdesk_'+k))??d}catch{return d}};
+let products=load('products',[]),sales=load('sales',[]),expenses=load('expenses',[]),cart=[];
+let streams={bill:null,product:null},raf={bill:null,product:null};
+function persist(){localStorage.setItem('shopdesk_products',JSON.stringify(products));localStorage.setItem('shopdesk_sales',JSON.stringify(sales));localStorage.setItem('shopdesk_expenses',JSON.stringify(expenses))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='stock')renderStock();if(id==='profit')renderProfit();if(id==='products')renderRecent()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function saveProduct(){
+ let name=$('pName').value.trim(),barcode=$('pBarcode').value.trim(),cost=Number($('pCost').value),sell=Number($('pSell').value),qty=Math.max(0,Math.floor(Number($('pQty').value)||0));
+ if(!name||!barcode||$('pCost').value===''||$('pSell').value===''||cost<0||sell<0){$('productMessage').textContent='Please enter name, barcode, cost price and selling price.';return}
+ if(products.some(p=>p.barcode===barcode)){$('productMessage').textContent='This barcode is already saved. Use a unique barcode.';return}
+ products.push({id:Date.now()+Math.random(),name,barcode,cost,sell,qty});persist();$('productMessage').textContent='Product saved successfully.';$('pName').value='';$('pBarcode').value='';$('pCost').value='';$('pSell').value='';$('pQty').value='1';renderRecent();renderStock();renderBillingCatalog();
+}
+function renderRecent(){let a=products.slice(-6).reverse();$('recentProducts').innerHTML=a.length?a.map(p=>`<div class="billitem"><div><div class="itemname">${esc(p.name)}</div><div class="itemmeta">${esc(p.barcode)} · ${p.qty} in stock</div></div><strong>${money(p.sell)}</strong></div>`).join(''):'No products saved yet.'}
+function renderStock(){
+ let q=($('stockSearch')?.value||'').toLowerCase(),arr=products.filter(p=>(p.name+' '+p.barcode).toLowerCase().includes(q));
+ $('stockProducts').textContent=products.length;$('stockUnits').textContent=products.reduce((s,p)=>s+p.qty,0);$('stockValue').textContent=money(products.reduce((s,p)=>s+p.qty*p.cost,0));$('lowCount').textContent=products.filter(p=>p.qty<=5).length;
+ $('stockRows').innerHTML=arr.length?arr.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.barcode)}</td><td>${money(p.cost)}</td><td>${money(p.sell)}</td><td><input class="inline-edit" type="number" min="0" step="1" value="${p.qty}" onchange="changeQty('${p.id}',this.value)"></td><td><span class="pill ${p.qty<=5?'low':''}">${p.qty<=5?'Low stock':'In stock'}</span></td><td><button class="btn small red" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No products found. Add products first.</td></tr>';
+}
+function changeQty(id,v){let p=products.find(x=>String(x.id)===String(id));if(p){p.qty=Math.max(0,Math.floor(Number(v)||0));persist();renderStock();renderBillingCatalog()}}
+function deleteProduct(id){if(!confirm('Delete this product from stock?'))return;products=products.filter(p=>String(p.id)!==String(id));persist();renderStock();renderRecent();renderBillingCatalog()}
+$('stockSearch').addEventListener('input',renderStock);
+function addFromSearch(){
+ let s=$('billSearch').value.trim().toLowerCase();if(!s)return;
+ let p=products.find(x=>x.barcode.toLowerCase()===s)||products.find(x=>x.name.toLowerCase()===s)||products.find(x=>x.name.toLowerCase().includes(s));
+ if(!p){alert('Product not found. Add it in Add Products first.');return}
+ addProductToCart(p);$('billSearch').value='';
+}
+$('billSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFromSearch()}});
+function addProductToCart(p){if(p.qty<=0){alert('This item is out of stock.');return}let x=cart.find(x=>x.id===p.id);if(x){if(x.qty>=p.qty){alert('Not enough stock available.');return}x.qty++}else cart.push({id:p.id,name:p.name,barcode:p.barcode,cost:p.cost,price:p.sell,qty:1});renderCart()}
+function renderBillingCatalog(){
+ let q=($('catalogSearch')?.value||'').trim().toLowerCase();
+ let arr=products.filter(p=>(p.name+' '+p.barcode).toLowerCase().includes(q));
+ $('billingCatalog').innerHTML=arr.length?arr.map(p=>`<div style="border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:7px"><div style="font-size:13px;font-weight:800;line-height:1.35">${esc(p.name)}</div><div class="itemmeta">${esc(p.barcode)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto"><strong style="font-size:14px">${money(p.sell)}</strong><span class="pill ${p.qty<=5?'low':''}">${p.qty} in stock</span></div><button class="btn primary full" ${p.qty<=0?'disabled':''} onclick="addProductToCart(products.find(x=>String(x.id)==='${p.id}'))">＋ Add to bill</button></div>`).join(''):'<div class="empty">No matching products. Add products in the Add Products tab.</div>';
+}
+function renderCart(){
+ $('cartList').innerHTML=cart.length?cart.map(x=>`<div class="billitem"><div style="min-width:0"><div class="itemname">${esc(x.name)}</div><div class="itemmeta">${esc(x.barcode)} · ${money(x.price)} each</div></div><div class="qtybox"><button onclick="adjustQty('${x.id}',-1)">−</button><span>${x.qty}</span><button onclick="adjustQty('${x.id}',1)">+</button><b style="min-width:82px;text-align:right;font-size:13px">${money(x.qty*x.price)}</b><button onclick="removeCart('${x.id}')" title="Remove">×</button></div></div>`).join(''):'<div class="empty">Your bill is empty. Search for a product above.</div>';
+ updatePayment();
+}
+function adjustQty(id,d){let x=cart.find(x=>String(x.id)===String(id)),p=products.find(p=>String(p.id)===String(id));if(!x)return;if(d>0&&x.qty>=p.qty){alert('Not enough stock available.');return}x.qty+=d;if(x.qty<=0)cart=cart.filter(a=>String(a.id)!==String(id));renderCart()}
+function removeCart(id){cart=cart.filter(x=>String(x.id)!==String(id));renderCart()}
+function subtotal(){return cart.reduce((s,x)=>s+x.qty*x.price,0)}
+function updatePayment(){let sub=subtotal(),discount=Math.max(0,Number($('discount').value)||0),total=Math.max(0,sub-discount),given=Math.max(0,Number($('amountGiven').value)||0);$('subtotal').textContent=money(sub);$('total').textContent=money(total);$('change').textContent=money(Math.max(0,given-total))}
+$('discount').addEventListener('input',updatePayment);$('amountGiven').addEventListener('input',updatePayment);
+function clearBill(){if(cart.length&&!confirm('Clear this current bill?'))return;cart=[];$('discount').value=0;$('amountGiven').value='';renderCart()}
+function completeSale(){
+ if(!cart.length){alert('Add products to the bill first.');return}
+ let sub=subtotal(),discount=Math.max(0,Number($('discount').value)||0),total=Math.max(0,sub-discount),given=Math.max(0,Number($('amountGiven').value)||0);
+ if(given<total){alert('The amount given is less than the total.');return}
+ for(let x of cart){let p=products.find(p=>String(p.id)===String(x.id));if(!p||p.qty<x.qty){alert('Stock changed for '+x.name+'. Please check the bill.');return}}
+ let cost=cart.reduce((s,x)=>s+x.qty*x.cost,0),profit=total-cost,id='BILL-'+(Date.now().toString().slice(-7)),items=cart.map(x=>({...x}));
+ for(let x of cart){let p=products.find(p=>String(p.id)===String(x.id));p.qty-=x.qty}
+ sales.push({id,date:new Date().toISOString(),items,subtotal:sub,discount,total,cost,profit,received:given,change:given-total});persist();renderStock();renderProfit();
+ let receipt=`<div style="font-family:Arial;max-width:380px;margin:15px auto;color:#111"><h2 style="text-align:center">ELECTRIC SHOP</h2><p style="text-align:center">Customer receipt</p><p>${new Date().toLocaleString()}<br>${id}</p><hr><table style="width:100%;border-collapse:collapse"><tr><th align="left">Item</th><th>Qty</th><th align="right">Amount</th></tr>${items.map(x=>`<tr><td>${esc(x.name)}</td><td align="center">${x.qty}</td><td align="right">${money(x.qty*x.price)}</td></tr>`).join('')}</table><hr><p>Subtotal: ${money(sub)}</p><p>Discount: ${money(discount)}</p><h3>Total: ${money(total)}</h3><p>Amount given: ${money(given)}</p><h3>Change: ${money(given-total)}</h3><p style="text-align:center">Thank you!</p></div>`;
+ let w=window.open('','_blank','width=450,height=650');if(w){w.document.write('<html><head><title>Receipt</title></head><body>'+receipt+'<script>window.onload=()=>window.print()<\/script></body></html>');w.document.close()}else alert('Sale saved. Allow pop-ups if you want to print a receipt.');
+ cart=[];$('discount').value=0;$('amountGiven').value='';renderCart();
+}
+$('expenseDate').value=new Date().toISOString().slice(0,10);
+function addExpense(){let name=$('expenseName').value.trim(),amount=Number($('expenseAmount').value),date=$('expenseDate').value;if(!name||$('expenseAmount').value===''||amount<=0){alert('Enter an expense name and an amount greater than zero.');return}expenses.push({id:Date.now()+Math.random(),name,amount,date});persist();$('expenseName').value='';$('expenseAmount').value='';renderProfit()}
+function editExpense(id,field,value){let e=expenses.find(x=>String(x.id)===String(id));if(!e)return;if(field==='amount'){let n=Number(value);if(n<0||!Number.isFinite(n))return;e.amount=n}else e.name=value;persist();renderProfit()}
+function deleteExpense(id){if(!confirm('Delete this expense?'))return;expenses=expenses.filter(x=>String(x.id)!==String(id));persist();renderProfit()}
+function renderProfit(){
+ let income=sales.reduce((s,x)=>s+x.total,0),cost=sales.reduce((s,x)=>s+x.cost,0),ex=expenses.reduce((s,x)=>s+x.amount,0),gross=income-cost,net=gross-ex;
+ $('salesIncome').textContent=money(income);$('goodsCost').textContent=money(cost);$('expenseTotal').textContent=money(ex);$('netProfit').textContent=money(net);
+ $('calcSales').textContent=money(income);$('calcCost').textContent=money(cost);$('grossProfit').textContent=money(gross);$('calcExpenses').textContent=money(ex);$('calcNet').textContent=money(net);
+ $('expenseRows').innerHTML=expenses.length?expenses.slice().reverse().map(e=>`<tr><td>${esc(e.date)}</td><td><input class="inline-edit" value="${esc(e.name)}" onchange="editExpense('${e.id}','name',this.value)"></td><td><input class="inline-edit" type="number" min="0" step=".01" value="${e.amount}" onchange="editExpense('${e.id}','amount',this.value)"></td><td><button class="btn small red" onclick="deleteExpense('${e.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No expenses recorded. Add bank charges or other deductions above.</td></tr>';
+ $('salesRows').innerHTML=sales.length?sales.slice().reverse().map(s=>`<tr><td>${new Date(s.date).toLocaleDateString()}</td><td>${esc(s.id)}</td><td>${s.items.reduce((a,x)=>a+x.qty,0)}</td><td>${money(s.total)}</td><td>${money(s.cost)}</td><td>${money(s.profit)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No completed sales yet.</td></tr>';
+}
+async function startScan(which){
+ let video=$(which==='bill'?'billVideo':'productVideo'),box=$(which==='bill'?'billCamera':'productCamera'),msg=$(which==='bill'?'billCameraMsg':'productCameraMsg');
+ box.style.display='block';
+ if(!navigator.mediaDevices?.getUserMedia){msg.textContent='Camera access unavailable. Enter the barcode manually.';return}
+ if(!('BarcodeDetector' in window)){msg.textContent='This browser does not support camera barcode scanning. Try an updated Chrome browser. Manual barcode entry is available.';return}
+ try{streams[which]=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=streams[which];await video.play();msg.textContent='Camera active — hold the barcode steady.';let detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});const loop=async()=>{if(!streams[which])return;try{let found=await detector.detect(video);if(found.length){let value=found[0].rawValue;stopScan(which);if(which==='bill'){$('billSearch').value=value;addFromSearch()}else $('pBarcode').value=value;return}}catch(e){}raf[which]=requestAnimationFrame(loop)};raf[which]=requestAnimationFrame(loop)}catch(e){msg.textContent='Camera permission denied or camera unavailable. Check browser site permissions and try again.'}
+}
+function stopScan(which){if(raf[which])cancelAnimationFrame(raf[which]);if(streams[which]){streams[which].getTracks().forEach(t=>t.stop());streams[which]=null}$(which==='bill'?'billCamera':'productCamera').style.display='none';let v=$(which==='bill'?'billVideo':'productVideo');v.srcObject=null}
+function tick(){$('clock').textContent=new Date().toLocaleString([], {weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,30000);
+renderCart();renderStock();renderProfit();renderRecent();renderBillingCatalog();
+</script>
+</body></html>
